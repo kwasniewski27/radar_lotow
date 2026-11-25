@@ -2,7 +2,7 @@ name: Ryanair Scraper
 
 on:
   schedule:
-    - cron: '1 6 * * *'
+    - cron: '0 16 * * *'
   workflow_dispatch:
 
 jobs:
@@ -18,11 +18,12 @@ jobs:
           python-version: '3.11'
       - name: download the libraries
         run:
-          pip install -r requirements-scraper.txt
+          pip install -r zaliczenie/requirements-scraper.txt
       - name: install playwright browser
         run: playwright install --with-deps chromium
       - name: start scraping
         env:
           DATABASE_URL: ${{secrets.DATABASE_URL}}
         run: |
+          cd zaliczenie
           scrapy crawl ryanair
