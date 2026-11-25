@@ -15,7 +15,7 @@ class RyanairSpider(scrapy.Spider):
     }
     
 
-    def start_requests(self):
+    async def start(self):
         today = datetime.now()
         yield self.stworz_zapytanie(today, puste_dni = 0)
     def stworz_zapytanie(self, obiekt_daty, puste_dni):
