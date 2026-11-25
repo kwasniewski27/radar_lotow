@@ -75,3 +75,6 @@ w3lib==2.4.0
 watchdog==6.0.0
 websockets==16.0
 zope.interface==8.2
+playwright==1.64.1
+scrapy-playwright
+psycopg2-binary==2.9.9

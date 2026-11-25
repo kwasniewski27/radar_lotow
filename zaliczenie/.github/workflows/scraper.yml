@@ -1,0 +1,28 @@
+name: Ryanair Scraper
+
+on:
+  schedule:
+    - cron: '1 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  run-scraper:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: download the code from repository
+        uses: actions/checkout@v4
+      - name: install python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: download the libraries
+        run:
+          pip install -r requirements-scraper.txt
+      - name: install playwright browser
+        run: playwright install --with-deps chromium
+      - name: start scraping
+        env:
+          DATABASE_URL: ${{secrets.DATABASE_URL}}
+        run: |
+          scrapy crawl ryanair

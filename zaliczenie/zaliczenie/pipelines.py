@@ -5,40 +5,54 @@
 
 
 # useful for handling different item types with a single interface
-from itemadapter import ItemAdapter
-import sqlite3
 from datetime import datetime
+import psycopg2
+import os
 
 class BazaDanychPipeline:
     def __init__(self):
-        self.con = sqlite3.connect('baza_lotow.db')
+        db_url = os.environ.get("DATABASE_URL")
+        if not db_url:
+            raise ValueError("brak DATABASE_URL")
+        self.con = psycopg2.connect(db_url)
         self.cur = self.con.cursor()
         
         self.cur.execute("""
             CREATE TABLE IF NOT EXISTS loty (
-                kierunek TEXT,
-                data_lotu TEXT,
-                cena REAL,
-                waluta TEXT,
-                data_sprawdzenia TEXT
+                id serial primary key,
+                kierunek varchar(250),
+                data_lotu varchar(50),
+                cena numeric,
+                waluta varchar(10),
+                data_sprawdzenia date,
+                UNIQUE (kierunek, data_lotu, data_sprawdzenia)
             )
         """)
+        self.con.commit()
         self.dzisiaj = datetime.now().strftime("%Y-%m-%d")
 
     def process_item(self, item, spider):
-        self.cur.execute("""
-            INSERT INTO loty (kierunek, data_lotu, cena, waluta, data_sprawdzenia)
-            VALUES (?, ?, ?, ?, ?)
-        """, (
-            item.get('kierunek'), 
-            item.get('data'), 
-            item.get('cena'), 
-            item.get('waluta'), 
-            self.dzisiaj 
-        ))
-        
-        self.con.commit()
+        raw_price = str(item.get('cena'))
+        cleaned_price = raw_price.replace(",", ".").replace(" ", "").replace("\xa0","")
+        try:
+            self.cur.execute("""
+                INSERT INTO loty (kierunek, data_lotu, cena, waluta, data_sprawdzenia)
+                VALUES (%s, %s, %s, %s, %s)
+                ON CONFLICT (kierunek, data_lotu, data_sprawdzenia) do update set cena= excluded.cena
+            """, (
+                item.get('kierunek'), 
+                item.get('data'), 
+                cleaned_price, 
+                item.get('waluta'), 
+                self.dzisiaj 
+            ))
+            self.con.commit()
+
+        except psycopg2.Error as e:
+            print(e)
+            self.con.rollback()
         return item
 
     def close_spider(self, spider):
+        self.cur.close()
         self.con.close()

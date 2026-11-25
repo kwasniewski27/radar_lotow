@@ -1,0 +1,4 @@
+baza_lotow.db
+.venv/
+__pycache__/
+.env
