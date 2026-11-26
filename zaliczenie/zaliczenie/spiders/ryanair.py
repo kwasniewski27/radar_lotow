@@ -1,11 +1,11 @@
 import scrapy
 from scrapy_playwright.page import PageMethod
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 class RyanairSpider(scrapy.Spider):
     name = "ryanair"
     allowed_domains = ["ryanair.com"]
-    dzisiaj = datetime.now().strftime("%Y-%m-%d")
     custom_settings = {
         'ITEM_PIPELINES': {
             'zaliczenie.pipelines.BazaDanychPipeline': 300,
@@ -16,7 +16,7 @@ class RyanairSpider(scrapy.Spider):
     
 
     async def start(self):
-        today = datetime.now()
+        today = datetime.now(ZoneInfo("Europe/Warsaw"))
         yield self.stworz_zapytanie(today, puste_dni = 0)
     def stworz_zapytanie(self, obiekt_daty, puste_dni):
         data_str = obiekt_daty.strftime("%Y-%m-%d")

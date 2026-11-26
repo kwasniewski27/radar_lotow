@@ -6,6 +6,7 @@
 
 # useful for handling different item types with a single interface
 from datetime import datetime
+from zoneinfo import ZoneInfo
 import psycopg2
 import os
 
@@ -29,7 +30,7 @@ class BazaDanychPipeline:
             )
         """)
         self.con.commit()
-        self.dzisiaj = datetime.now().strftime("%Y-%m-%d")
+        self.dzisiaj = datetime.now(ZoneInfo("Europe/Warsaw")).strftime("%Y-%m-%d")
 
     def process_item(self, item, spider):
         raw_price = str(item.get('cena'))
