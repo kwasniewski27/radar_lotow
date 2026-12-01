@@ -2,7 +2,7 @@ name: Ryanair Scraper
 
 on:
   schedule:
-    - cron: '23 10 * * *'
+    - cron: '23 07 * * *'
   workflow_dispatch:
 
 jobs:
